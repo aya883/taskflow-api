@@ -3,6 +3,7 @@
 import logging
 import time
 import uuid
+from datetime import UTC, datetime
 from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -31,6 +32,14 @@ async def observe(request: Request, call_next):
     REQUESTS.labels(request.method, route, str(response.status_code)).inc()
     LATENCY.labels(request.method, route).observe(elapsed)
     response.headers["X-Request-ID"] = request_id
+    response.headers.update(  # security headers (fixes OWASP ZAP findings)
+        {
+            "X-Content-Type-Options": "nosniff",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "X-Frame-Options": "DENY",
+            "Cache-Control": "no-store",
+        }
+    )
     if route not in QUIET:
         log.log(
             logging.WARNING if response.status_code >= 400 else logging.INFO,
@@ -63,7 +72,7 @@ class TaskPatch(BaseModel):
 class Task(TaskIn):
     id: str
     done: bool = False
-    created_at: float
+    created_at: datetime
 
 
 _db: dict[str, Task] = {}
@@ -101,7 +110,7 @@ def list_tasks(done: bool | None = None) -> list[Task]:
 @app.post("/tasks", response_model=Task, status_code=201, tags=["tasks"])
 def create_task(body: TaskIn) -> Task:
     with tracer.start_as_current_span("store.insert") as span:  # custom child span, visible in Jaeger
-        task = Task(id=uuid.uuid4().hex[:8], created_at=time.time(), **body.model_dump())
+        task = Task(id=uuid.uuid4().hex[:8], created_at=datetime.now(UTC), **body.model_dump())
         with _lock:
             _db[task.id] = task
         span.set_attribute("task.id", task.id)
