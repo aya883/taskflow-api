@@ -131,6 +131,7 @@ table.trace td:first-child{font-family:var(--mono);font-size:24px;color:var(--co
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:32px}
 .step{background:#1A36B0;border:2px solid #5C77E3;border-radius:12px;padding:34px 36px;display:flex;gap:28px}
 .step .n{font:850 76px/0.85 var(--display);font-stretch:115%;color:#fff;flex:0 0 auto;width:64px}
+.cobalt a{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .step code{display:inline-block;margin-top:10px;background:#0F2380;color:#fff;padding:6px 14px;border-radius:6px;font-size:24px}
 
 .qa-links{display:flex;gap:80px;margin-top:auto;border-top:2px solid #2C3A5C;padding-top:36px}
@@ -322,17 +323,19 @@ table.trace td:first-child{font-family:var(--mono);font-size:24px;color:var(--co
 </section>
 
 <!-- 11 -->
-<section class="slide cobalt" data-label="Demo" data-theme="blue">
-  <p class="stage-label">live demo, 4 minutes</p>
-  <h2>From a push to a single trace, live</h2>
-  <div class="steps">
-    <div class="step"><span class="n">1</span><div><h3>Push a small change</h3><p class="s">and watch the four jobs start in GitHub Actions</p></div></div>
-    <div class="step"><span class="n">2</span><div><h3>Show the cluster</h3><code>kubectl -n taskflow get pods</code></div></div>
-    <div class="step"><span class="n">3</span><div><h3>Send traffic</h3><code>make load</code><p class="s" style="margin-top:10px">and the Grafana dashboard starts moving</p></div></div>
-    <div class="step"><span class="n">4</span><div><h3>Follow one request</h3><p class="s">open a trace in Jaeger, then find its trace_id in the logs</p></div></div>
+<section class="slide cobalt" data-label="Deliverables" data-theme="blue">
+  <p class="stage-label">artifacts</p>
+  <h2>Every deliverable, and where to check it</h2>
+  <div class="steps" style="grid-template-columns:1fr 1fr;gap:24px">
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">Code, Dockerfile, manifests</h3><p class="s"><a href="https://github.com/aya883/taskflow-api">github.com/aya883/taskflow-api</a></p></div></div>
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">CI/CD pipeline</h3><p class="s"><a href="https://github.com/aya883/taskflow-api/actions">github.com/aya883/taskflow-api/actions</a></p></div></div>
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">Published Docker image</h3><p class="s"><a href="https://hub.docker.com/r/ayach498/taskflow-api">hub.docker.com/r/ayach498/taskflow-api</a></p></div></div>
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">Service deployed</h3><p class="s">kind cluster, locally and in every pipeline run, manifests in k8s/</p></div></div>
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">Observability evidence</h3><p class="s">/metrics, Grafana, JSON logs, Jaeger (slides 6 and 7)</p></div></div>
+    <div class="step" style="padding:26px 32px"><div><h3 style="font-size:30px">SAST and DAST results</h3><p class="s">Security tab and run artifacts (slides 8 and 9)</p></div></div>
   </div>
-  <p class="s" style="margin-top:auto">Backup: a recording of the same four steps, in case the network fails.</p>
-  <aside>One: push a tiny change and show the run starting. Two: kubectl get pods, then curl health on the port-forward. Three: make load, then switch to Grafana. Four: open a POST tasks trace in Jaeger, copy the start of the trace ID, and grep the logs for it. If the network fails, play the recording.</aside>
+  <p class="s" style="margin-top:auto">Issues, pull requests and the project board: <a href="https://github.com/aya883/taskflow-api/issues?q=is%3Aissue">issues</a> · <a href="https://github.com/aya883/taskflow-api/pulls?q=is%3Apr">pull requests</a> (slide 3). Full write-up: the project report PDF.</p>
+  <aside>Here is where each deliverable from the brief lives. The code, Dockerfile and manifests are in the GitHub repo; the pipeline runs are in its Actions tab; the image is on Docker Hub. The deployment runs on kind, and the observability and security evidence are on the previous slides and in the report.</aside>
 </section>
 
 <!-- 12 -->
@@ -399,7 +402,7 @@ table.trace td:first-child{font-family:var(--mono);font-size:24px;color:var(--co
   document.getElementById('next').onclick=function(){ show(cur+1); };
   document.getElementById('nbtn').onclick=function(){ document.getElementById('notes').classList.toggle('open'); };
   document.getElementById('fbtn').onclick=full;
-  document.getElementById('stage').addEventListener('click',function(e){ show(cur+(e.clientX>innerWidth/2?1:-1)); });
+  document.getElementById('stage').addEventListener('click',function(e){ if(e.target.closest('a')) return; show(cur+(e.clientX>innerWidth/2?1:-1)); });
   var tx=null; addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
   addEventListener('touchend',function(e){ if(tx===null) return; var dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>40) show(cur+(dx<0?1:-1)); tx=null; });
   addEventListener('resize',fit); fit();
