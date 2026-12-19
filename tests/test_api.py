@@ -92,3 +92,10 @@ def test_unhandled_error_returns_json_500():
 
     r = client.get("/boom")
     assert r.status_code == 500 and r.json() == {"detail": "internal server error"}
+
+
+def test_security_headers_and_iso_timestamp():
+    r = client.post("/tasks", json={"title": "headers"})
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["cross-origin-resource-policy"] == "same-origin"
+    assert r.json()["created_at"].endswith(("Z", "+00:00"))  # ISO 8601, not a Unix timestamp
